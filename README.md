@@ -11,6 +11,7 @@ Aplikasi sederhana untuk mengonversi gambar antar format, mengubah ukuran, dan m
 - Drag & drop file ke dalam aplikasi
 - Pilih folder output sendiri
 - Menampilkan progres dan ringkasan hasil konversi
+- Tersedia versi Windows `.exe` siap pakai (GUI dan CLI)
 
 ## Kebutuhan Sistem
 
@@ -64,6 +65,21 @@ Lalu:
 > `requirements.txt`). Tanpa paket tersebut, aplikasi tetap bisa dipakai melalui
 > tombol **Tambah File** dan **Tambah Folder**.
 
+### Versi Windows (.exe)
+
+Jika tidak ingin memakai Python, gunakan executable hasil build di folder `dist/`:
+
+- `dist/ImageConverter.exe` — aplikasi GUI, cukup klik dua kali.
+- `dist/ImageConverterCLI.exe` — versi command line.
+
+Contoh memakai versi CLI:
+
+```bash
+dist\ImageConverterCLI.exe convert foto.png --format webp --quality 85
+```
+
+Folder `dist/` berisi artefak build dan tidak disertakan dalam repositori.
+
 ### Mode Command Line
 
 Konversi satu file:
@@ -114,10 +130,12 @@ image-converter/
 │   └── window.py        # Antarmuka pengguna
 ├── tests/
 │   └── test_core.py
+├── build_exe.py         # Membangun executable Windows
 ├── requirements.txt
 ├── pyproject.toml
 ├── LICENSE
-└── README.md
+├── README.md
+└── dist/                # Hasil build .exe (tidak di-commit)
 ```
 
 ## Format yang Didukung
@@ -138,6 +156,19 @@ image-converter/
 python -m pytest tests/
 ```
 
+## Membangun Ulang .exe
+
+```bash
+pip install pyinstaller
+python build_exe.py
+```
+
+Perintah tersebut membuat ikon aplikasi, metadata versi, dan dua executable di
+folder `dist/`:
+
+- `ImageConverter.exe` — GUI tanpa jendela konsol
+- `ImageConverterCLI.exe` — CLI dengan jendela konsol
+
 ## Catatan Penting
 
 - Gambar dengan transparansi (PNG, WebP) akan kehilangan kanal alpha jika dikonversi ke JPG. Latar belakang akan diisi warna putih.
@@ -149,6 +180,7 @@ python -m pytest tests/
 - [ ] Kompresi otomatis hingga ukuran file tertentu
 - [ ] Rotasi dan pemotongan (crop) gambar
 - [ ] Penghapusan metadata EXIF
+- [x] Executable Windows (.exe)
 - [ ] Paket instalasi untuk Windows dan macOS
 
 ## Kontribusi

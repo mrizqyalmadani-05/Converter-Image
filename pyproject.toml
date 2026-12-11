@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = ["Pillow>=10.0.0"]
-optional-dependencies = { gui = ["tkinterdnd2>=0.3.0"], test = ["pytest>=7.0"] }
+optional-dependencies = { gui = ["tkinterdnd2>=0.3.0"], test = ["pytest>=7.0"], build = ["pyinstaller>=6.0"] }
 
 [project.scripts]
 image-converter = "converter.cli:main"

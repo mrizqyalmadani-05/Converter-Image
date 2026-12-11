@@ -10,7 +10,16 @@ env/
 # Hasil konversi dan berkas lokal
 converted/
 output/
+out/
 *.log
+
+# Artefak build PyInstaller
+build/
+dist/
+*.spec
+
+# Berkas uji coba
+sample.png
 
 # Editor / OS
 .vscode/
