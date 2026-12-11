@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image-converter"
-version = "1.0.0"
+version = "1.0.1"
 description = "Konversi gambar antar format, ubah ukuran, dan proses banyak file sekaligus."
 readme = "README.md"
 requires-python = ">=3.9"

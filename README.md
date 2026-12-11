@@ -14,6 +14,19 @@ Aplikasi sederhana untuk mengonversi gambar antar format, mengubah ukuran, dan m
 - Tersedia versi Windows `.exe` siap pakai (GUI dan CLI)
 - Versi web yang berjalan sepenuhnya di browser (tanpa unggah ke server)
 
+## Unduhan
+
+Rilis terbaru tersedia di halaman Releases:
+
+**https://github.com/mrizqyalmadani-05/Converter-Image/releases/latest**
+
+| Berkas | Keterangan |
+|---|---|
+| `ImageConverter.exe` | Aplikasi GUI Windows — unduh lalu jalankan |
+| `ImageConverterCLI.exe` | Versi command line |
+| `converter-web.zip` | Versi web statis (HTML/CSS/JS) |
+| `SHA256SUMS.txt` | Checksum SHA-256 untuk verifikasi |
+
 ## Versi Web
 
 Coba langsung tanpa instalasi:
