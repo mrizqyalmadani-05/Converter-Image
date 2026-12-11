@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Image Converter — Konversi Gambar di Browser</title>
+    <meta
+      name="description"
+      content="Konversi JPG, PNG, WebP, GIF, BMP, TIFF, dan ICO langsung di browser. Gratis, cepat, dan gambar tidak pernah diunggah ke server."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230f766e'/%3E%3Cpath d='M14 22h36v25a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V22Z' fill='%23fff' opacity='.92'/%3E%3Ccircle cx='25' cy='33' r='4' fill='%230f766e'/%3E%3Cpath d='m17 47 10-9 6 5 5-4 9 8H17Z' fill='%230f766e'/%3E%3Cpath d='M22 16h20' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./" aria-label="Image Converter, beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" focusable="false">
+              <rect width="64" height="64" rx="15" fill="currentColor" />
+              <path
+                d="M14 22h36v25a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V22Z"
+                fill="#fff"
+                opacity=".93"
+              />
+              <circle cx="25" cy="33" r="4" fill="#0f766e" />
+              <path d="m17 47 10-9 6 5 5-4 9 8H17Z" fill="#0f766e" />
+              <path
+                d="M22 16h20"
+                stroke="#fff"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Image Converter</strong>
+            <small>konversi lokal di browser</small>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <span class="privacy-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m9 12 2 2 4-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            100% lokal
+          </span>
+          <button
+            id="themeToggle"
+            class="icon-btn theme-toggle"
+            type="button"
+            aria-label="Aktifkan tema gelap"
+            aria-pressed="false"
+            title="Ganti tema"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <section class="hero">
+        <p class="eyebrow">Gratis · Tanpa akun · Tanpa unggah</p>
+        <h1>Konversi gambar<br /><span>langsung di browser.</span></h1>
+        <p class="lead">
+          Ubah JPG, PNG, WebP, GIF, BMP, TIFF, dan ICO dengan cepat. Semua
+          pemrosesan terjadi di perangkat Anda, jadi gambar tidak pernah
+          dikirim ke server.
+        </p>
+        <ul class="hero-points">
+          <li>Batch sekaligus</li>
+          <li>Atur kualitas &amp; ukuran</li>
+          <li>Unduh satu per satu atau ZIP</li>
+        </ul>
+      </section>
+
+      <section class="workspace">
+        <div class="panel files-panel">
+          <div
+            id="dropzone"
+            class="dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Tambah gambar: klik atau seret berkas ke sini"
+            aria-disabled="false"
+          >
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+            />
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h2>Seret gambar ke sini</h2>
+            <p>atau <span class="fake-link">pilih berkas</span> dari perangkat</p>
+            <p class="dropzone-note">
+              PNG, JPG, WebP, GIF, BMP, TIFF, ICO · maksimal 50 MB per berkas
+            </p>
+          </div>
+          <p id="dropError" class="drop-error" hidden>
+            Sebagian gambar gagal dibaca oleh browser ini. Coba format lain atau
+            konversi melalui aplikasi desktop.
+          </p>
+
+          <div class="list-head">
+            <div class="list-title">
+              <h2>Daftar gambar</h2>
+              <p id="summary">Belum ada gambar</p>
+            </div>
+            <div class="list-actions">
+              <span id="fileCount" class="badge">0 file</span>
+              <button id="addMore" class="ghost-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 5v14M5 12h14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                Tambah
+              </button>
+              <button id="clearAll" class="ghost-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Hapus semua
+              </button>
+            </div>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="3"
+                y="4"
+                width="18"
+                height="16"
+                rx="2.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <circle
+                cx="8.5"
+                cy="9.5"
+                r="1.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="m4 17 4.5-4.5L12 16l2.5-2.5L20 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <p>Belum ada gambar yang ditambahkan.</p>
+            <small>Seret berkas ke area di atas atau klik untuk memilih.</small>
+          </div>
+
+          <ul id="fileList" class="file-list" hidden></ul>
+        </div>
+
+        <aside class="panel settings-panel" aria-label="Pengaturan konversi">
+          <div class="settings-head">
+            <h2>Pengaturan</h2>
+            <span class="settings-pill">Batch</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Format output</span>
+            <div
+              id="formatGrid"
+              class="format-grid"
+              role="radiogroup"
+              aria-label="Format output"
+            >
+              <label class="format-card">
+                <input type="radio" name="format" value="webp" checked />
+                <span class="format-abbr">W</span>
+                <span class="format-name">WebP</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="jpg" />
+                <span class="format-abbr">J</span>
+                <span class="format-name">JPG</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="png" />
+                <span class="format-abbr">P</span>
+                <span class="format-name">PNG</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="gif" />
+                <span class="format-abbr">G</span>
+                <span class="format-name">GIF</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="bmp" />
+                <span class="format-abbr">B</span>
+                <span class="format-name">BMP</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="tiff" />
+                <span class="format-abbr">T</span>
+                <span class="format-name">TIFF</span>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="format" value="ico" />
+                <span class="format-abbr">I</span>
+                <span class="format-name">ICO</span>
+              </label>
+            </div>
+            <p id="formatHint" class="hint"></p>
+          </div>
+
+          <div class="field" id="qualityField">
+            <div class="field-head">
+              <label for="quality">Kualitas</label>
+              <output id="qualityValue" for="quality">85</output>
+            </div>
+            <input
+              id="quality"
+              type="range"
+              min="1"
+              max="100"
+              step="1"
+              value="85"
+            />
+            <p id="qualityHint" class="hint">Berlaku untuk JPG dan WebP.</p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label">Ukuran output</span>
+              <button id="resetSize" class="link-btn" type="button">
+                Reset
+              </button>
+            </div>
+            <div class="size-grid">
+              <label class="input-wrap">
+                <span>Lebar</span>
+                <input
+                  id="width"
+                  type="number"
+                  min="1"
+                  max="16384"
+                  inputmode="numeric"
+                  placeholder="asli"
+                />
+              </label>
+              <label class="input-wrap">
+                <span>Tinggi</span>
+                <input
+                  id="height"
+                  type="number"
+                  min="1"
+                  max="16384"
+                  inputmode="numeric"
+                  placeholder="asli"
+                />
+              </label>
+            </div>
+            <label class="check">
+              <input id="aspect" type="checkbox" checked />
+              <span>Pertahankan rasio aspek</span>
+            </label>
+          </div>
+
+          <div class="panel-actions">
+            <button id="convertBtn" class="primary-btn" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Konversi sekarang
+            </button>
+            <button
+              id="downloadAll"
+              class="secondary-btn"
+              type="button"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Unduh semua (.zip)
+            </button>
+          </div>
+
+          <div id="progressWrap" class="progress" hidden>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Progres konversi"
+            >
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <p id="statusText" class="status" role="status"></p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="info-grid" aria-label="Informasi">
+        <article class="info-card">
+          <span class="info-icon" aria-hidden="true">🔒</span>
+          <h3>Privasi penuh</h3>
+          <p>
+            Gambar diproses dengan Canvas API di perangkat Anda. Tidak ada
+            berkas yang dikirim atau disimpan di server.
+          </p>
+        </article>
+        <article class="info-card">
+          <span class="info-icon" aria-hidden="true">⚡</span>
+          <h3>Cepat &amp; batch</h3>
+          <p>
+            Konversi banyak gambar sekaligus, atur kualitas, perkecil dimensi,
+            lalu unduh semuanya dalam satu ZIP.
+          </p>
+        </article>
+        <article class="info-card">
+          <span class="info-icon" aria-hidden="true">🧩</span>
+          <h3>Tanpa instalasi</h3>
+          <p>
+            Buka di browser modern mana pun. Butuh aplikasi desktop? Unduh
+            <code>.exe</code> dari repositori GitHub.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p>Image Converter · dibuat dengan HTML, CSS, dan JavaScript.</p>
+        <a
+          href="https://github.com/mrizqyalmadani-05/Converter-Image"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Lihat sumber di GitHub
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 17 17 7M9 7h8v8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </footer>
+
+    <div
+      id="toastContainer"
+      class="toast-container"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
+
+    <script src="encoders.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
