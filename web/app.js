@@ -73,7 +73,18 @@
   const MAX_FILE_BYTES = 50 * 1024 * 1024;
   const MAX_PIXELS = 64_000_000;
   const MAX_SIDE = 16384;
-  const SUPPORTED_EXT = /\.(jpe?g|png|webp|gif|bmp|tiff?|ico|avif)$/i;
+  const SUPPORTED_EXT = /\.(jpe?g|png|webp|gif|bmp|tiff?|ico|avif|heic|heif)$/i;
+
+  // HEIC/HEIF bukan format yang bisa didekode browser secara native, jadi kami
+  // memuat decoder heic2any dari CDN hanya saat benar-benar dibutuhkan.
+  const HEIC_EXT = /\.(heic|heif)$/i;
+  const HEIC_MIME = /^image\/(heic|heif)$/i;
+  const HEIC2ANY_URL =
+    "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+  const TRANSPARENT_PIXEL =
+    "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+  let heic2anyPromise = null;
 
   const state = {
     items: [],
@@ -195,14 +206,67 @@
   }
 
   /* --------------------------------------------------------------- decoding */
+  function isHeicFile(file) {
+    return HEIC_EXT.test(file.name) || HEIC_MIME.test((file.type || "").toLowerCase());
+  }
+
+  function loadHeic2Any() {
+    if (typeof window.heic2any === "function") {
+      return Promise.resolve(window.heic2any);
+    }
+    if (!heic2anyPromise) {
+      heic2anyPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = HEIC2ANY_URL;
+        script.async = true;
+        script.onload = () => {
+          if (typeof window.heic2any === "function") {
+            resolve(window.heic2any);
+          } else {
+            heic2anyPromise = null;
+            reject(new Error("Decoder HEIC tidak tersedia."));
+          }
+        };
+        script.onerror = () => {
+          heic2anyPromise = null;
+          reject(
+            new Error(
+              "Gagal memuat decoder HEIC. Periksa koneksi internet lalu coba lagi."
+            )
+          );
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return heic2anyPromise;
+  }
+
+  async function decodeHeicToBlob(file) {
+    setStatus("Mendekode berkas HEIC…");
+    const heic2any = await loadHeic2Any();
+    const converted = await heic2any({
+      blob: file,
+      toType: "image/jpeg",
+      quality: 0.95,
+    });
+    const blob = Array.isArray(converted) ? converted[0] : converted;
+    if (!blob) throw new Error("Berkas HEIC tidak dapat didekode.");
+    return blob;
+  }
+
   async function decodeFile(file) {
+    let source = file;
+    if (isHeicFile(file)) {
+      source = await decodeHeicToBlob(file);
+    }
+
     if ("createImageBitmap" in window) {
       try {
-        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        const bitmap = await createImageBitmap(source, { imageOrientation: "from-image" });
         return { image: bitmap, width: bitmap.width, height: bitmap.height };
       } catch (_error) {
         try {
-          const bitmap = await createImageBitmap(file);
+          const bitmap = await createImageBitmap(source);
           return { image: bitmap, width: bitmap.width, height: bitmap.height };
         } catch (_secondError) {
           // Lanjut ke fallback <img> di bawah.
@@ -211,7 +275,7 @@
     }
 
     return await new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
+      const url = URL.createObjectURL(source);
       const image = new Image();
       image.onload = () => {
         URL.revokeObjectURL(url);
@@ -234,7 +298,28 @@
     item.image = decoded.image;
     item.width = decoded.width;
     item.height = decoded.height;
+    if (item.thumbPending) {
+      item.thumbPending = false;
+      renderThumbnail(item);
+    }
     updateItemRow(item);
+  }
+
+  function renderThumbnail(item) {
+    if (!item.image || !item.width || !item.height) return;
+    const maxSide = 96;
+    const scale = Math.min(1, maxSide / Math.max(item.width, item.height));
+    const width = Math.max(1, Math.round(item.width * scale));
+    const height = Math.max(1, Math.round(item.height * scale));
+    const { canvas, context } = makeCanvas(width, height, true);
+    context.drawImage(item.image, 0, 0, width, height);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+      item.thumbUrl = URL.createObjectURL(blob);
+      const thumb = el.fileList.querySelector(`[data-id="${item.id}"] .file-thumb`);
+      if (thumb) thumb.src = item.thumbUrl;
+    }, "image/png");
   }
 
   function releaseItem(item) {
@@ -274,10 +359,12 @@
       );
       if (duplicate) continue;
 
+      const heic = isHeicFile(file);
       const item = {
         id: state.nextId++,
         file,
-        thumbUrl: URL.createObjectURL(file),
+        thumbUrl: heic ? null : URL.createObjectURL(file),
+        thumbPending: heic,
         image: null,
         width: null,
         height: null,
@@ -433,7 +520,7 @@
 
     const thumb = document.createElement("img");
     thumb.className = "file-thumb";
-    thumb.src = item.thumbUrl;
+    thumb.src = item.thumbUrl || TRANSPARENT_PIXEL;
     thumb.alt = "";
     thumb.loading = "lazy";
 

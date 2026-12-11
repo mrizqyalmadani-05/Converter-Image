@@ -5,6 +5,7 @@ Aplikasi sederhana untuk mengonversi gambar antar format, mengubah ukuran, dan m
 ## Fitur
 
 - Konversi antar format: JPG, PNG, WebP, BMP, GIF, TIFF, ICO
+- Dukungan input HEIC/HEIF (foto iPhone) di versi web
 - Pengaturan kualitas kompresi untuk format JPG dan WebP
 - Resize gambar dengan mempertahankan rasio aspek
 - Konversi batch (banyak file sekaligus) dalam satu folder
@@ -34,9 +35,14 @@ Coba langsung tanpa instalasi:
 **https://mrizqyalmadani-05.github.io/Converter-Image/**
 
 Semua konversi di versi web diproses secara lokal memakai Canvas API dan
-encoder JavaScript. Gambar tidak pernah dikirim ke server. Format output yang
+encoder JavaScript. Gambar tidak pernah dikirim ke server. Format input yang
+didukung: JPG, PNG, WebP, HEIC/HEIF, GIF, BMP, TIFF, dan ICO. Format output yang
 tersedia: WebP, JPG, PNG, GIF, BMP, TIFF, dan ICO. Fitur lainnya: batch, resize,
 pengaturan kualitas, serta unduh semua sebagai ZIP.
+
+HEIC/HEIF didekode di browser memakai pustaka `heic2any` yang dimuat dari CDN
+hanya saat diperlukan, sehingga pemrosesan tetap 100% lokal dan tidak ada berkas
+yang diunggah.
 
 Kode sumber versi web ada di folder `web/` (HTML, CSS, dan JavaScript murni).
 
