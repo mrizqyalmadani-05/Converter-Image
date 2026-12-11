@@ -12,7 +12,14 @@ Contoh:
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from typing import Sequence
+
+# Pastikan paket lokal tetap bisa diimpor, termasuk saat skrip dijalankan
+# dari direktori lain atau memakai distribusi Python yang lebih ketat.
+_PROJECT_ROOT = str(Path(__file__).resolve().parent)
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

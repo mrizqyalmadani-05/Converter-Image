@@ -24,8 +24,8 @@ Aplikasi sederhana untuk mengonversi gambar antar format, mengubah ukuran, dan m
 1. Clone repositori:
 
    ```bash
-   git clone https://github.com/username/image-converter.git
-   cd image-converter
+   git clone https://github.com/mrizqyalmadani-05/Converter-Image.git
+   cd Converter-Image
    ```
 
 2. Buat virtual environment (opsional tetapi disarankan):
