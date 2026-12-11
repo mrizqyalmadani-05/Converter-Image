@@ -93,6 +93,9 @@
     webpSupported: true,
   };
 
+  // "original" mengikuti ukuran sumber; "ps4" memaksa 1920×1080 dengan crop.
+  let activePreset = "original";
+
   const $ = (selector) => document.querySelector(selector);
 
   const el = {
@@ -616,6 +619,7 @@
         width,
         height,
         aspect: el.aspect.checked,
+        cover: activePreset === "ps4",
       };
     } catch (error) {
       toast(error.message, "error");
@@ -624,10 +628,44 @@
     }
   }
 
+  function setPreset(preset) {
+    activePreset = preset === "ps4" ? "ps4" : "original";
+    for (const chip of document.querySelectorAll(".preset-chip")) {
+      const isActive = chip.dataset.preset === activePreset;
+      chip.classList.toggle("is-active", isActive);
+      chip.setAttribute("aria-pressed", String(isActive));
+    }
+
+    if (activePreset === "ps4") {
+      el.width.value = "1920";
+      el.height.value = "1080";
+      el.aspect.checked = false;
+      const png = el.formatGrid.querySelector('input[value="png"]');
+      if (png) png.checked = true;
+      updateFormatUI();
+      toast(
+        "Preset wallpaper PS4 aktif: 1920 × 1080, PNG, gambar di-crop agar pas.",
+        "info"
+      );
+    } else {
+      el.width.value = "";
+      el.height.value = "";
+      el.aspect.checked = true;
+    }
+  }
+
   function computeTargetSize(sourceWidth, sourceHeight, settings) {
     let width = settings.width;
     let height = settings.height;
     if (!width && !height) return { width: sourceWidth, height: sourceHeight };
+
+    // Preset wallpaper memakai bingkai tetap; pemotongan ditangani drawCover.
+    if (settings.cover) {
+      return {
+        width: Math.max(1, Math.min(MAX_SIDE, width || sourceWidth)),
+        height: Math.max(1, Math.min(MAX_SIDE, height || sourceHeight)),
+      };
+    }
 
     if (settings.aspect) {
       if (width && height) {
@@ -691,6 +729,16 @@
     context.drawImage(image, x, y, width, height);
   }
 
+  // Isi seluruh bingkai (crop di tepi) tanpa memutus rasio aspek.
+  function drawCover(context, image, boxWidth, boxHeight) {
+    const scale = Math.max(boxWidth / image.width, boxHeight / image.height);
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
+    const x = Math.round((boxWidth - width) / 2);
+    const y = Math.round((boxHeight - height) / 2);
+    context.drawImage(image, x, y, width, height);
+  }
+
   async function encodeIcoFromCanvas(canvas, maxSide) {
     const sizes = [16, 24, 32, 48, 64, 128, 256].filter(
       (size) => size <= Math.max(16, Math.min(256, maxSide))
@@ -720,7 +768,11 @@
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, target.width, target.height);
     }
-    context.drawImage(item.image, 0, 0, target.width, target.height);
+    if (settings.cover) {
+      drawCover(context, item.image, target.width, target.height);
+    } else {
+      context.drawImage(item.image, 0, 0, target.width, target.height);
+    }
 
     let blob;
     if (format.mime === "image/jpeg" || format.mime === "image/webp" || format.mime === "image/png") {
@@ -852,7 +904,7 @@
     el.dropzone.classList.toggle("is-disabled", running);
     el.dropzone.setAttribute("aria-disabled", String(running));
     for (const input of document.querySelectorAll(
-      '#formatGrid input, #quality, #width, #height, #aspect'
+      '#formatGrid input, #quality, #width, #height, #aspect, .preset-chip'
     )) {
       input.disabled = running;
     }
@@ -964,10 +1016,15 @@
     el.qualityValue.textContent = el.quality.value;
   });
   el.resetSize.addEventListener("click", () => {
-    el.width.value = "";
-    el.height.value = "";
+    setPreset("original");
     toast("Ukuran direset ke ukuran asli.", "info");
   });
+
+  for (const chip of document.querySelectorAll(".preset-chip")) {
+    chip.addEventListener("click", () => {
+      if (!state.busy) setPreset(chip.dataset.preset);
+    });
+  }
 
   el.themeToggle.addEventListener("click", () => {
     setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
