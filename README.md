@@ -12,6 +12,20 @@ Aplikasi sederhana untuk mengonversi gambar antar format, mengubah ukuran, dan m
 - Pilih folder output sendiri
 - Menampilkan progres dan ringkasan hasil konversi
 - Tersedia versi Windows `.exe` siap pakai (GUI dan CLI)
+- Versi web yang berjalan sepenuhnya di browser (tanpa unggah ke server)
+
+## Versi Web
+
+Coba langsung tanpa instalasi:
+
+**https://mrizqyalmadani-05.github.io/Converter-Image/**
+
+Semua konversi di versi web diproses secara lokal memakai Canvas API dan
+encoder JavaScript. Gambar tidak pernah dikirim ke server. Format output yang
+tersedia: WebP, JPG, PNG, GIF, BMP, TIFF, dan ICO. Fitur lainnya: batch, resize,
+pengaturan kualitas, serta unduh semua sebagai ZIP.
+
+Kode sumber versi web ada di folder `web/` (HTML, CSS, dan JavaScript murni).
 
 ## Kebutuhan Sistem
 
@@ -130,6 +144,12 @@ image-converter/
 │   └── window.py        # Antarmuka pengguna
 ├── tests/
 │   └── test_core.py
+├── web/                 # Versi web statis (GitHub Pages)
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── encoders.js      # Encoder BMP/TIFF/GIF/ICO/ZIP
+├── .github/workflows/   # Deploy otomatis ke GitHub Pages
 ├── build_exe.py         # Membangun executable Windows
 ├── requirements.txt
 ├── pyproject.toml
