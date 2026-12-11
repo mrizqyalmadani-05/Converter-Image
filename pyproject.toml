@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "image-converter"
+version = "1.0.0"
+description = "Konversi gambar antar format, ubah ukuran, dan proses banyak file sekaligus."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["Pillow>=10.0.0"]
+optional-dependencies = { gui = ["tkinterdnd2>=0.3.0"], test = ["pytest>=7.0"] }
+
+[project.scripts]
+image-converter = "converter.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.setuptools]
+packages = ["converter", "gui"]

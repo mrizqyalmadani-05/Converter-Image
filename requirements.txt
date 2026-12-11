@@ -1,0 +1,6 @@
+# Pustaka inti untuk konversi gambar.
+Pillow>=10.0.0
+
+# Opsional: mengaktifkan fitur drag & drop pada GUI.
+# Aplikasi tetap berjalan tanpa paket ini.
+tkinterdnd2>=0.3.0
